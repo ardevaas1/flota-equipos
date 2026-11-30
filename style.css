@@ -940,25 +940,27 @@ body.is-offline #app { padding-top: 30px; }
     padding: 44px 20px 36px;
   }
   #modulos-home .modulos-lista {
-    max-width: 1280px;
+    max-width: 1100px;
     margin: 0 auto;
     width: 100%;
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: center;
+    gap: 28px;
+    padding: 36px 24px;
+  }
+  #modulos-home .modulos-grupo-grid {
+    grid-template-columns: repeat(4, 1fr);
     gap: 14px;
-    padding: 40px 24px;
   }
   #modulos-home .modulo-card {
-    flex: 1 1 0;
     width: auto;
     min-width: 0;
-    height: 182px;
+    min-height: 168px;
     align-items: center;
     text-align: center;
     justify-content: flex-start;
-    padding: 26px 10px 16px;
+    padding: 24px 12px 18px;
   }
+  /* sin "último impar a todo el ancho" en escritorio: ahí cada grupo ya cabe en la fila */
+  #modulos-home .modulo-card:nth-last-child(1):nth-child(odd) { grid-column: auto; }
   #modulos-home .modulo-icon {
     width: 52px; height: 52px; border-radius: 14px;
     flex: none;
@@ -1716,7 +1718,17 @@ body.is-offline #app { padding-top: 30px; }
 .modulos-sub { font-size: 13.5px; color: rgba(255,255,255,0.85); }
 /* ══ HOME — grid 2×2 ══ */
 .modulos-lista {
-  padding: 22px 16px 16px;
+  padding: 18px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+/* Los módulos se agrupan por tema para que no sea una pared de tarjetas */
+.modulos-grupo-titulo {
+  font-size: 12.5px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase;
+  color: var(--ink-soft); margin: 0 4px 8px;
+}
+.modulos-grupo-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
@@ -1775,13 +1787,18 @@ body.is-offline #app { padding-top: 30px; }
    (una más angosta que la otra) en vez de quedar todas parejas. */
 .modulos-lista--restringido {
   display: flex !important;
+  flex-direction: row !important;
   flex-wrap: wrap;
   justify-content: center;
+  gap: 12px !important;
 }
 .modulos-lista--restringido .modulo-card {
   flex: 0 1 200px;
   width: 200px;
 }
+.modulos-lista--restringido .modulos-grupo,
+.modulos-lista--restringido .modulos-grupo-grid { display: contents; }
+.modulos-lista--restringido .modulos-grupo-titulo { display: none; }
 /* Cuando el número de módulos es impar, el último queda solo en su fila;
    se le da el ancho completo para que la grilla se vea simétrica en vez
    de dejar un hueco vacío al lado. Funciona automáticamente sin importar

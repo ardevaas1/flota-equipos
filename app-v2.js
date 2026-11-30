@@ -697,6 +697,14 @@ function applyViewerMode() {
 // los roles de la persona. Vive en JS (no en CSS con selectores fijos por
 // rol) justamente para poder combinar cualquier cantidad de módulos sin
 // que las reglas de "ocultar los demás" de cada rol se pisen entre sí.
+// Oculta el título de un grupo cuando ninguna de sus tarjetas se ve para esa persona
+function _ocultarGruposVaciosHome() {
+  document.querySelectorAll('.modulos-grupo').forEach(g => {
+    const hay = Array.from(g.querySelectorAll('.modulo-card')).some(c => c.style.display !== 'none');
+    g.style.display = hay ? '' : 'none';
+  });
+}
+
 function aplicarRestriccionModulosHome() {
   const cards = document.querySelectorAll('.modulo-card');
   const resumenWrap = document.querySelector('.modulos-resumen-wrap');
@@ -713,7 +721,7 @@ function aplicarRestriccionModulosHome() {
   const cardDoc = document.querySelector('.modulo-card--doc');
   if (cardDoc && !verDocs) cardDoc.style.display = 'none';
 
-  if (irrestricto) { _actualizarScrollHintModulos(); return; }
+  if (irrestricto) { _ocultarGruposVaciosHome(); _actualizarScrollHintModulos(); return; }
 
   const clasesPermitidas = userRoles.map(r => MODO_TARJETA_CLASE[r]).filter(Boolean);
   cards.forEach(c => {
@@ -726,6 +734,7 @@ function aplicarRestriccionModulosHome() {
   // .modulos-lista--restringido en style.css) — así ninguna se ve más
   // angosta o más ancha que las demás según lo largo de su texto.
   listas.forEach(l => l.classList.add('modulos-lista--restringido'));
+  _ocultarGruposVaciosHome();
   _actualizarScrollHintModulos();
 }
 

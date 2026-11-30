@@ -923,6 +923,9 @@
     </div>
 
     <div class="modulos-lista">
+      <div class="modulos-grupo">
+        <div class="modulos-grupo-titulo">Equipos</div>
+        <div class="modulos-grupo-grid">
       <div class="modulo-card modulo-card--flota" onclick="irAModulo('flota')">
         <div class="modulo-icon modulo-icon--flota">
           <svg viewBox="0 0 24 24" fill="none"><path d="M2 17h1M3 17V8a1 1 0 0 1 1-1h7v10M11 17h7M18 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0Z" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 11h5l3 3v3" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0Z" stroke="white" stroke-width="1.8"/></svg>
@@ -953,16 +956,6 @@
         </div>
         <span class="modulo-arrow">›</span>
       </div>
-      <div class="modulo-card modulo-card--mov" onclick="irAModulo('movimientos')">
-        <div class="modulo-icon modulo-icon--mov">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M3 16V7a1 1 0 0 1 1-1h8v10" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 11h4l3.5 3.2V16H12" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="17" r="1.8" stroke="white" stroke-width="1.8"/><circle cx="17" cy="17" r="1.8" stroke="white" stroke-width="1.8"/><path d="M3 8h3M3 11h2" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
-        </div>
-        <div class="modulo-info">
-          <div class="modulo-nombre">Movimientos</div>
-          <div class="modulo-desc">Traslados entre obras y bodega</div>
-        </div>
-        <span class="modulo-arrow">›</span>
-      </div>
       <div class="modulo-card modulo-card--and" onclick="irAModulo('andamios')">
         <div class="modulo-icon modulo-icon--and">
           <svg viewBox="0 0 24 24" fill="none"><path d="M4 4v16M20 4v16M4 9h16M4 15h16" stroke="white" stroke-width="1.8" stroke-linecap="round"/><path d="M8 4v5M16 4v5M8 15v5M16 15v5" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -970,6 +963,21 @@
         <div class="modulo-info">
           <div class="modulo-nombre">Andamios</div>
           <div class="modulo-desc">Conteo de piezas por tipo</div>
+        </div>
+        <span class="modulo-arrow">›</span>
+      </div>
+        </div>
+      </div>
+      <div class="modulos-grupo">
+        <div class="modulos-grupo-titulo">Operación en obra</div>
+        <div class="modulos-grupo-grid">
+      <div class="modulo-card modulo-card--mov" onclick="irAModulo('movimientos')">
+        <div class="modulo-icon modulo-icon--mov">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 16V7a1 1 0 0 1 1-1h8v10" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 11h4l3.5 3.2V16H12" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="17" r="1.8" stroke="white" stroke-width="1.8"/><circle cx="17" cy="17" r="1.8" stroke="white" stroke-width="1.8"/><path d="M3 8h3M3 11h2" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="modulo-info">
+          <div class="modulo-nombre">Movimientos</div>
+          <div class="modulo-desc">Traslados entre obras y bodega</div>
         </div>
         <span class="modulo-arrow">›</span>
       </div>
@@ -1003,6 +1011,11 @@
         </div>
         <span class="modulo-arrow">›</span>
       </div>
+        </div>
+      </div>
+      <div class="modulos-grupo">
+        <div class="modulos-grupo-titulo">Documentación</div>
+        <div class="modulos-grupo-grid">
       <div class="modulo-card modulo-card--doc" onclick="dobraAbrir()">
         <div class="modulo-icon modulo-icon--doc">
           <svg viewBox="0 0 24 24" fill="none"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V8Z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v5h5M9 13h6M9 17h6" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -1012,6 +1025,8 @@
           <div class="modulo-desc">Fichas, manuales y PTS de lo que hay en cada obra</div>
         </div>
         <span class="modulo-arrow">›</span>
+      </div>
+        </div>
       </div>
     </div>
 

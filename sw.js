@@ -6,7 +6,7 @@
 // separado en localStorage desde app-v2.js.
 // ============================================
 
-const CACHE_NAME = 'lst-flota-shell-v47';
+const CACHE_NAME = 'lst-flota-shell-v48';
 const APP_SHELL = [
   './',
   './index.html',
