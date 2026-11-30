@@ -24,11 +24,24 @@ function _dobraFuentes() {
   ];
 }
 
+// Ubicación efectiva de un equipo. En Flota la ubicación la pone el GPS (no existe
+// una zona por obra), así que se usa el destino del ÚLTIMO movimiento registrado del
+// vehículo (en tránsito o recibido); si nunca se movió, queda la ubicación del GPS.
+function _dobraUbicacion(f, i) {
+  if (f.modulo === 'Flota') {
+    const pat = _dobraNorm(i.patente);
+    const movs = (typeof allMovimientos !== 'undefined' ? allMovimientos : [])
+      .filter(m => m.tipoEquipo === 'Maquinaria' && _dobraNorm(m.codigoEquipo) === pat && String(m.destino || '').trim());
+    if (pat && movs.length) return movs.sort((a, b) => b.rowIndex - a.rowIndex)[0].destino;
+  }
+  return i.ubicacion;
+}
+
 // Equipos de una obra (key normalizada de la ubicación) → [{modulo,codigo,equipo,marca,modelo,carpeta}]
 function _dobraEquiposDe(obraKey) {
   const out = [];
   _dobraFuentes().forEach(f => f.lista().forEach(i => {
-    if (_dobraObraKey(i.ubicacion) !== obraKey) return;
+    if (_dobraObraKey(_dobraUbicacion(f, i)) !== obraKey) return;
     const carpeta = DOCS_OBRA_INDICE[_dobraClave(i)] || '';
     out.push({ modulo: f.modulo, codigo: String(f.cod(i) || ''), equipo: i.equipo || '', marca: i.marca || '', modelo: i.modelo || '', carpeta });
   }));
@@ -39,7 +52,7 @@ function dobraAbrir() {
   if (userRole !== 'admin') { toast('Solo el administrador puede hacer esto', 'error'); return; }
   const obras = new Map();   // key → { label, n }
   _dobraFuentes().forEach(f => f.lista().forEach(i => {
-    const lab = String(i.ubicacion || '').trim();
+    const lab = String(_dobraUbicacion(f, i) || '').trim();
     if (!lab) return;
     const k = _dobraObraKey(lab);
     if (!obras.has(k)) obras.set(k, { label: lab, n: 0 });
