@@ -38,7 +38,7 @@ tal cual (ej. GitHub Pages).
   `config.js`/`inventario.js`), con subcarpetas por módulo. Ver "Trampas
   conocidas" #3 — es la parte más frágil de toda la app.
 
-- **Documentos por obra** (solo admin): `docs-obra.js` + `docs-obra-indice.js`
+- **Documentos por obra** (admin o rol `documentos`): `docs-obra.js` + `docs-obra-indice.js`
   + acción `docs_obra` del Apps Script. Arma un zip con ficha, manual, PTS y
   registro de difusión de los modelos que están en una obra. El Apps Script lee
   el zip maestro `Manuales-y-PTS-LST.zip` (hay que subirlo a Drive a mano; no se
@@ -47,6 +47,8 @@ tal cual (ej. GitHub Pages).
   regenera cuando cambian los documentos.
 
 ## Roles
+
+Además, el token `documentos` (o `documentos-viewer`) en la celda de rol de `USUARIOS` da acceso a la tarjeta/panel "Documentos por obra" (el Apps Script lo valida en `_puedeVerDocsObra`); admin siempre lo ve. En Flota la obra se deduce del último movimiento (el GPS no tiene zona por obra).
 
 4 roles vía hoja `USUARIOS` + clases en `<body>`: `admin`, `viewer`,
 `mover`, `andamios`. `viewer-mode` oculta todo `.action-btn` /

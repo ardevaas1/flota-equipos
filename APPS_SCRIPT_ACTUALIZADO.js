@@ -1321,11 +1321,17 @@ function exportarFichasZip() {
 // ═════════════════════════════════════════════════
 const DOCS_ZIP_MAESTRO = 'Manuales-y-PTS-LST.zip';
 
+// Admin, o quien tenga el token "documentos" (o "documentos-viewer") en la celda de rol de USUARIOS
+function _puedeVerDocsObra(email) {
+  const tokens = String(_rolDe(email) || '').split(',').map(t => t.trim());
+  return tokens.indexOf('admin') >= 0 || tokens.indexOf('documentos') >= 0 || tokens.indexOf('documentos-viewer') >= 0;
+}
+
 function manejarDocsObra(p) {
   try {
     const email = _emailVerificadoDesdeToken(p.accessToken);
     if (!email) return _jsonOut({ success: false, error: 'Sesión de Google inválida o expirada. Vuelve a intentar.' });
-    if (_rolDe(email) !== 'admin') return _jsonOut({ success: false, error: 'Solo el administrador puede armar este zip.' });
+    if (!_puedeVerDocsObra(email)) return _jsonOut({ success: false, error: 'No tienes permiso para ver los documentos por obra. Pídele al administrador que te lo active.' });
 
     const obra = String(p.obra || '').trim();
     const carpetas = (typeof p.carpetas === 'string' ? JSON.parse(p.carpetas) : (p.carpetas || [])).map(String);
@@ -1377,29 +1383,43 @@ function manejarDocsObra(p) {
     const file = carpetaOut.createFile(zip);
     try { file.addViewer(email); } catch (e) {}
 
-    // Carpeta viva en Drive con los documentos de la obra (se rehace entera cada vez)
+    // Carpeta viva en Drive con los documentos de la obra: se sincroniza (agrega lo que
+    // falta, rehace lo que quedó más viejo que el zip maestro, quita modelos que ya no están)
     let carpetaObraUrl = '';
+    const archivosPorCarpeta = {};
     try {
-      const viejas = carpetaOut.getFoldersByName(limpio);
-      while (viejas.hasNext()) viejas.next().setTrashed(true);
-      const carpetaObra = carpetaOut.createFolder(limpio);
+      let carpetaObra;
+      const ex = carpetaOut.getFoldersByName(limpio);
+      carpetaObra = ex.hasNext() ? ex.next() : carpetaOut.createFolder(limpio);
+      try { carpetaObra.addViewer(email); } catch (e) {}
+      const tMaestro = maestro.getLastUpdated().getTime();
+      const tipoDe = n => /^FOR-DIF/i.test(n) ? 'Registro de difusión' : /^MAN-/i.test(n) ? 'Manual' : /^PTS-/i.test(n) ? 'PTS' : /^Ficha/i.test(n) ? 'Ficha técnica' : 'Documento';
+      // subcarpetas existentes
       const subs = {};
+      const itS = carpetaObra.getFolders();
+      while (itS.hasNext()) { const f = itS.next(); subs[f.getName()] = f; }
+      const nombresQuiero = {};
       salida.forEach(b => {
         const partes = b.getName().split('/');
-        const archivo = partes[partes.length - 1];
-        let destino = carpetaObra;
-        if (partes.length >= 3) {
-          const sub = partes[partes.length - 2];
-          if (!subs[sub]) subs[sub] = carpetaObra.createFolder(sub);
-          destino = subs[sub];
+        if (partes.length < 3) return;
+        const sub = partes[partes.length - 2], archivo = partes[partes.length - 1];
+        nombresQuiero[sub] = true;
+        if (!subs[sub]) subs[sub] = carpetaObra.createFolder(sub);
+        let f = null;
+        const itF = subs[sub].getFilesByName(archivo);
+        while (itF.hasNext()) {
+          const c = itF.next();
+          if (!f && !c.isTrashed() && c.getLastUpdated().getTime() >= tMaestro) f = c; else c.setTrashed(true);
         }
-        destino.createFile(b.copyBlob().setName(archivo));
+        if (!f) f = subs[sub].createFile(b.copyBlob().setName(archivo));
+        const num = sub.substring(0, 3);
+        (archivosPorCarpeta[num] = archivosPorCarpeta[num] || []).push({ nombre: archivo, tipo: tipoDe(archivo), url: f.getUrl() });
       });
-      try { carpetaObra.addViewer(email); } catch (e) {}
+      Object.keys(subs).forEach(n => { if (!nombresQuiero[n]) subs[n].setTrashed(true); });
       carpetaObraUrl = carpetaObra.getUrl();
     } catch (e) {}
     return _jsonOut({
-      success: true, nombre: nombreZip, id: file.getId(), carpetaUrl: carpetaObraUrl,
+      success: true, nombre: nombreZip, id: file.getId(), carpetaUrl: carpetaObraUrl, archivosPorCarpeta: archivosPorCarpeta,
       url: file.getUrl(), downloadUrl: 'https://drive.google.com/uc?export=download&id=' + file.getId(),
       modelos: Object.keys(encontradas).length, archivos: salida.length - 1, faltantes: faltantes,
     });

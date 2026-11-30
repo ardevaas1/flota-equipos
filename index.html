@@ -1003,6 +1003,16 @@
         </div>
         <span class="modulo-arrow">›</span>
       </div>
+      <div class="modulo-card modulo-card--doc" onclick="dobraAbrir()">
+        <div class="modulo-icon modulo-icon--doc">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V8Z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v5h5M9 13h6M9 17h6" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="modulo-info">
+          <div class="modulo-nombre">Documentos por obra</div>
+          <div class="modulo-desc">Fichas, manuales y PTS de lo que hay en cada obra</div>
+        </div>
+        <span class="modulo-arrow">›</span>
+      </div>
     </div>
 
     <div class="modulos-resumen-wrap modulo-otro">
@@ -1068,7 +1078,6 @@
       <div class="inv-desktop-sidebar-footer">
         <button class="desktop-refresh-btn" onclick="loadData(true)">↻ Actualizar datos</button>
         <button class="desktop-refresh-btn admin-only-btn" onclick="etqAbrir()" style="display:none;margin-top:6px">Códigos y etiquetas QR</button>
-        <button class="desktop-refresh-btn admin-only-btn" onclick="dobraAbrir()" style="display:none;margin-top:6px">Documentos por obra</button>
         <button class="desktop-refresh-btn admin-only-btn btn-fichas-inv" onclick="invGenerarTodasLasFichas()" style="display:none;margin-top:6px">Crear o actualizar fichas técnicas de todos los equipos</button>
         <button class="desktop-refresh-btn" onclick="volverAInicio()" style="margin-top:6px;background:var(--neutral-soft);color:var(--ink-soft)">‹ Volver al inicio</button>
       </div>
@@ -1120,7 +1129,6 @@
     </div>
     <div class="pages" style="padding:0 14px 80px" id="inv-mobile-list">
       <button class="action-btn admin-only-btn" onclick="etqAbrir()" style="display:none;margin:0 0 8px;width:100%">Códigos y etiquetas QR</button>
-      <button class="action-btn admin-only-btn" onclick="dobraAbrir()" style="display:none;margin:0 0 8px;width:100%">Documentos por obra</button>
       <button class="action-btn admin-only-btn btn-fichas-inv" onclick="invGenerarTodasLasFichas()" style="display:none;margin:0 0 12px;width:100%">Crear o actualizar fichas técnicas de todos los equipos</button>
       <div id="inv-lista"></div>
     </div>
@@ -1694,7 +1702,7 @@
     </div>
   </div>
 
-  <!-- ── Panel: documentos por obra (admin) ── -->
+  <!-- ── Panel: documentos por obra ── -->
   <div id="panel-dobra" class="panel hidden">
     <div class="panel-bar">
       <button class="pnl-back" onclick="closePanel('panel-dobra')">‹ Volver</button>
@@ -1702,11 +1710,11 @@
       <span></span>
     </div>
     <div class="panel-body">
-      <div class="nota" style="margin-bottom:10px">Arma un zip con la ficha técnica, el manual, el PTS y el registro de difusión de los equipos que están en una obra. Viene una carpeta por modelo, sin repetidos.</div>
       <div class="form-group"><label>Obra o ubicación</label><select id="dobra-obra" onchange="dobraElegir()"></select></div>
-      <div id="dobra-resumen" style="margin-bottom:12px"></div>
-      <button class="action-btn" id="dobra-btn" style="width:100%;display:none" onclick="dobraGenerar()">Generar zip de documentos</button>
-      <div id="dobra-resultado" style="margin-top:12px"></div>
+      <div id="dobra-resumen" style="margin-bottom:10px"></div>
+      <button class="dobra-btn" id="dobra-btn" style="display:none" onclick="dobraGenerar()">Preparar documentos de la obra</button>
+      <div id="dobra-resultado" style="margin:10px 0"></div>
+      <div id="dobra-lista"></div>
     </div>
   </div>
 

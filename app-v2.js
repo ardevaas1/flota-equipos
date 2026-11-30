@@ -541,7 +541,7 @@ function ensureToken(forzar) {
 // 'viewer' pero acotado a uno solo en vez de a los 6. 'viewer' a secas
 // (cualquier otro valor o ausencia de match) sigue viendo TODO en solo
 // lectura, sin restricción de módulo.
-const ROLES_DE_MODULO = ['mover', 'andamios', 'flota', 'chofer', 'inventario', 'containers', 'arriendos', 'bodeguero'];
+const ROLES_DE_MODULO = ['mover', 'andamios', 'flota', 'chofer', 'inventario', 'containers', 'arriendos', 'bodeguero', 'documentos'];
 // Versión "solo lectura" de cada rol de módulo: mismo acceso a UN solo
 // módulo en la pantalla de inicio, pero sin desbloquear edición ahí adentro
 // — a diferencia de 'flota', 'andamios', etc. (que si dan permiso de
@@ -660,10 +660,10 @@ const MODO_CLASE = {
 const MODO_TARJETA_CLASE = {
   mover: 'modulo-card--mov', andamios: 'modulo-card--and', flota: 'modulo-card--flota',
   chofer: 'modulo-card--bit', inventario: 'modulo-card--inv', containers: 'modulo-card--cont',
-  arriendos: 'modulo-card--arr', bodeguero: 'modulo-card--comb',
+  arriendos: 'modulo-card--arr', bodeguero: 'modulo-card--comb', documentos: 'modulo-card--doc',
   'mover-viewer': 'modulo-card--mov', 'andamios-viewer': 'modulo-card--and', 'flota-viewer': 'modulo-card--flota',
   'chofer-viewer': 'modulo-card--bit', 'inventario-viewer': 'modulo-card--inv', 'containers-viewer': 'modulo-card--cont',
-  'arriendos-viewer': 'modulo-card--arr', 'bodeguero-viewer': 'modulo-card--comb',
+  'arriendos-viewer': 'modulo-card--arr', 'bodeguero-viewer': 'modulo-card--comb', 'documentos-viewer': 'modulo-card--doc',
 };
 
 function applyViewerMode() {
@@ -707,6 +707,11 @@ function aplicarRestriccionModulosHome() {
   cards.forEach(c => { c.style.display = ''; });
   if (resumenWrap) resumenWrap.style.display = '';
   listas.forEach(l => l.classList.remove('modulos-lista--restringido'));
+
+  // La tarjeta Documentos por obra es solo para admin o quien tenga el token "documentos"
+  const verDocs = (userRole === 'admin' || userRoles.includes('documentos') || userRoles.includes('documentos-viewer'));
+  const cardDoc = document.querySelector('.modulo-card--doc');
+  if (cardDoc && !verDocs) cardDoc.style.display = 'none';
 
   if (irrestricto) { _actualizarScrollHintModulos(); return; }
 
