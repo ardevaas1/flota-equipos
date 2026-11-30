@@ -1376,8 +1376,30 @@ function manejarDocsObra(p) {
     while (viejos.hasNext()) viejos.next().setTrashed(true);
     const file = carpetaOut.createFile(zip);
     try { file.addViewer(email); } catch (e) {}
+
+    // Carpeta viva en Drive con los documentos de la obra (se rehace entera cada vez)
+    let carpetaObraUrl = '';
+    try {
+      const viejas = carpetaOut.getFoldersByName(limpio);
+      while (viejas.hasNext()) viejas.next().setTrashed(true);
+      const carpetaObra = carpetaOut.createFolder(limpio);
+      const subs = {};
+      salida.forEach(b => {
+        const partes = b.getName().split('/');
+        const archivo = partes[partes.length - 1];
+        let destino = carpetaObra;
+        if (partes.length >= 3) {
+          const sub = partes[partes.length - 2];
+          if (!subs[sub]) subs[sub] = carpetaObra.createFolder(sub);
+          destino = subs[sub];
+        }
+        destino.createFile(b.copyBlob().setName(archivo));
+      });
+      try { carpetaObra.addViewer(email); } catch (e) {}
+      carpetaObraUrl = carpetaObra.getUrl();
+    } catch (e) {}
     return _jsonOut({
-      success: true, nombre: nombreZip, id: file.getId(),
+      success: true, nombre: nombreZip, id: file.getId(), carpetaUrl: carpetaObraUrl,
       url: file.getUrl(), downloadUrl: 'https://drive.google.com/uc?export=download&id=' + file.getId(),
       modelos: Object.keys(encontradas).length, archivos: salida.length - 1, faltantes: faltantes,
     });

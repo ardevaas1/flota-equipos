@@ -94,7 +94,8 @@ async function dobraGenerar() {
     res.innerHTML =
       `<div class="nota" style="margin-bottom:8px">Listo: <b>${_dobraEsc(r.nombre)}</b> · ${r.modelos} modelo${r.modelos === 1 ? '' : 's'} · ${r.archivos} archivos</div>` +
       `<a class="action-btn" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px" href="${_dobraEsc(r.downloadUrl)}" target="_blank" rel="noopener">Descargar zip</a>` +
-      `<a class="action-btn" style="display:block;text-align:center;text-decoration:none" href="${_dobraEsc(r.url)}" target="_blank" rel="noopener">Abrir en Drive</a>` +
+      (r.carpetaUrl ? `<a class="action-btn" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px" href="${_dobraEsc(r.carpetaUrl)}" target="_blank" rel="noopener">Abrir carpeta en Drive</a>` : '') +
+      `<a class="action-btn" style="display:block;text-align:center;text-decoration:none" href="${_dobraEsc(r.url)}" target="_blank" rel="noopener">Abrir zip en Drive</a>` +
       (r.faltantes && r.faltantes.length ? `<div class="nota" style="margin-top:8px;color:#c62828">No se encontraron en el zip maestro las carpetas: ${r.faltantes.map(_dobraEsc).join(', ')}</div>` : '');
   } catch (e) {
     res.innerHTML = `<div class="nota" style="color:#c62828">${_dobraEsc(e.message || e)}</div>`;
