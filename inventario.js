@@ -5703,3 +5703,41 @@ async function andImportarSeed() {
   await andCargar();
 }
 
+
+
+// ── Despiece del andamio europeo (catálogo Alzatec, pág. 17) ──
+// Visor propio con zoom por botones y doble toque, porque la app bloquea el
+// pellizco del navegador (viewport user-scalable=no). La imagen se precachea
+// en el service worker, así que abre aunque no haya señal en obra.
+let _despieceZoom = 1;
+function andVerDespiece() {
+  let ov = document.getElementById('despiece-ov');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'despiece-ov';
+    ov.className = 'despiece-ov';
+    ov.innerHTML = `
+      <div class="despiece-bar">
+        <span class="t">Despiece andamio europeo</span>
+        <button onclick="_despieceZ(-0.5)" aria-label="Alejar">−</button>
+        <button onclick="_despieceZ(0.5)" aria-label="Acercar">+</button>
+        <button onclick="andCerrarDespiece()" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="despiece-scroll" id="despiece-scroll"><img id="despiece-img" src="despiece-andamio-europeo.jpg" alt="Despiece andamio europeo"></div>`;
+    document.body.appendChild(ov);
+    document.getElementById('despiece-img').addEventListener('dblclick', () => _despieceZ(_despieceZoom >= 2.5 ? -9 : 1));
+  }
+  ov.style.display = 'flex';
+  _despieceZoom = 1;
+  _despieceAplicar();
+  document.getElementById('despiece-scroll').scrollTop = 0;
+}
+function _despieceZ(d) { _despieceZoom = Math.min(4, Math.max(1, _despieceZoom + d)); _despieceAplicar(); }
+function _despieceAplicar() {
+  const img = document.getElementById('despiece-img');
+  if (img) img.style.width = (_despieceZoom * 100) + '%';
+}
+function andCerrarDespiece() {
+  const ov = document.getElementById('despiece-ov');
+  if (ov) ov.style.display = 'none';
+}

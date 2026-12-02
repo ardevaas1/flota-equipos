@@ -2211,3 +2211,13 @@ body.is-offline #app { padding-top: 30px; }
 .dobra-doc { font-size:13px; font-weight:700; padding:6px 10px; border-radius:8px; background:#eef2f7; color:#334155; text-decoration:none; }
 .dobra-doc:active { background:#dbe3ec; }
 .dobra-doc--no { opacity:.45; }
+
+/* ── Despiece andamio europeo (referencia, visible para todos los roles) ── */
+.and-ref-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; box-sizing:border-box; padding:13px; border-radius:10px; border:2px solid #c0392b; color:#c0392b; background:#fff; font-size:15px; font-weight:700; }
+.and-ref-btn:active { background:#fdecea; }
+.despiece-ov { position:fixed; inset:0; z-index:9999; background:#1c1c1e; display:flex; flex-direction:column; }
+.despiece-bar { display:flex; align-items:center; gap:8px; padding:10px 12px; background:#2c2c2e; color:#fff; }
+.despiece-bar .t { flex:1; font-weight:700; font-size:15px; }
+.despiece-bar button { background:rgba(255,255,255,.16); border:none; color:#fff; border-radius:8px; min-width:44px; height:40px; font-size:20px; font-weight:700; }
+.despiece-scroll { flex:1; overflow:auto; -webkit-overflow-scrolling:touch; text-align:center; }
+.despiece-scroll img { display:block; margin:0 auto; background:#fff; }

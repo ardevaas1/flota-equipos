@@ -6,7 +6,7 @@
 // separado en localStorage desde app-v2.js.
 // ============================================
 
-const CACHE_NAME = 'lst-flota-shell-v48';
+const CACHE_NAME = 'lst-flota-shell-v49';
 const APP_SHELL = [
   './',
   './index.html',
@@ -23,6 +23,7 @@ const APP_SHELL = [
   './icon-maskable-512.png',
   './apple-touch-icon.png',
   './favicon.png',
+  './despiece-andamio-europeo.jpg',
 ];
 // Nota: andamios-seed.js (~800KB, catálogo con fotos) ya NO se precachea aquí
 // a propósito — ahora se carga bajo demanda solo cuando alguien toca "Importar
