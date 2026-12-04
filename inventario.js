@@ -361,7 +361,7 @@ async function loadInventario() {
     fetchSheet(`'${SHEET_TOPOGRAFICO}'!A2:N200`),
     fetchSheet(`'${SHEET_CONTAINERS}'!A2:K100`),
   ]);
-  const pGenEventos = fetchSheet(`'${SHEET_GEN_EVENTOS}'!A2:H500`);
+  const pGenEventos = fetchSheet(`'${SHEET_GEN_EVENTOS}'!A2:I1000`);
 
   const [invResult, geResult] = await Promise.all([
     pInv.then(r => ({ ok: true, r })).catch(e => ({ ok: false, e })),
@@ -397,6 +397,9 @@ async function loadInventario() {
         descripcion:   r[5] || '',
         fechaEvento:   r[6] || r[0] || '',
         foto:          r[7] || '',
+        // Col I = módulo del equipo. Vacío = generador (filas históricas). Maq. menor y
+        // herramientas guardan aquí 'Maq. Menor' / 'Herramienta' y en B su N° (col A de su hoja).
+        modulo:        r[8] || '',
       }))
       .sort((a, b) => {
         const pd = s => { if (!s) return 0; const p = s.split('/'); return p.length===3 ? new Date(+p[2],+p[1]-1,+p[0]).getTime() : new Date(s).getTime()||0; };
@@ -516,10 +519,10 @@ function invAbrirDetalle(modulo, rowIndex, soloLectura) {
     `;
   }
 
-  // Sección eventos solo para generadores
+  // Sección de eventos: generadores, maquinaria menor y herramientas
   let secEventos = '';
-  if (modulo === 'generadores') {
-    const evs = allGenEventos.filter(e => e.codigo === item.codigo).slice(0, 10);
+  if (modulo === 'generadores' || modulo === 'maqmenor' || modulo === 'herramientas') {
+    const evs = _evtDeItem(item, modulo).slice(0, 10);
     secEventos = `
       <div class="ficha-section">
         <div class="ficha-sec-title">Historial de eventos</div>
@@ -1304,15 +1307,35 @@ async function invGuardar() {
   }
 }
 
-// ── Evento generador ──────────────────────────────────────────
+// ── Evento generador / maq. menor / herramienta ───────────────
+// Los tres comparten la hoja MANT-GEN. La clave del equipo es: generadores → su
+// código (GEN-xxx, col B); maq. menor y herramientas → su N° de la hoja (col B)
+// más el nombre del módulo en col I (porque el N° se repite entre ambas hojas).
+const _EVT_MODULOS = {
+  generadores:  { etiqueta: '',            nombre: 'Generador',    carpeta: 'Generadores_Eventos',   pref: 'EVT_GEN' },
+  maqmenor:     { etiqueta: 'Maq. Menor',  nombre: 'Maquinaria menor', carpeta: 'MaqMenor_Eventos',  pref: 'EVT_MM'  },
+  herramientas: { etiqueta: 'Herramienta', nombre: 'Herramienta',  carpeta: 'Herramientas_Eventos',  pref: 'EVT_HER' },
+};
+function _evtClave(item, modulo) { return modulo === 'generadores' ? (item.codigo || '') : String(item.num || ''); }
+function _evtDeItem(item, modulo) {
+  const et = (_EVT_MODULOS[modulo] || {}).etiqueta || '';
+  const clave = _evtClave(item, modulo);
+  return allGenEventos.filter(e => e.codigo === clave && (e.modulo || '') === et);
+}
+let _genEventoModulo = 'generadores';
 let _genEventoFotos = [];
 
 function invAbrirEventoGen() {
-  if (!invItem || invItem._modulo !== 'generadores') return;
+  if (!invItem || !_EVT_MODULOS[invItem._modulo]) return;
+  _genEventoModulo = invItem._modulo;
+  const cfg = _EVT_MODULOS[_genEventoModulo];
 
-  document.getElementById('gen-evento-codigo').value = invItem.codigo || '';
+  document.getElementById('gen-evento-codigo').value = _evtClave(invItem, _genEventoModulo);
   document.getElementById('gen-evento-nombre').textContent =
-    [invItem.marca, invItem.modelo].filter(Boolean).join(' ') || invItem.equipo;
+    [invItem.equipo, invItem.marca, invItem.modelo].filter(Boolean).join(' ') || invItem.equipo;
+  const lbl = document.getElementById('gen-evento-lbl-equipo'); if (lbl) lbl.textContent = cfg.nombre;
+  const lh = document.getElementById('gen-evento-lbl-horas');
+  if (lh) lh.textContent = _genEventoModulo === 'generadores' ? 'Horómetro actual (horas)' : 'Horas de uso (opcional)';
   document.getElementById('gen-evento-fecha').value     = new Date().toISOString().slice(0,10);
   document.getElementById('gen-evento-horometro').value = '';
   document.getElementById('gen-evento-obs').value       = '';
@@ -1368,10 +1391,10 @@ async function invGuardarEventoGen() {
     const fotosSubidas = [];
     if (_genEventoFotos.length > 0) {
       let folderId = DRIVE_INV_FOLDER;
-      try { folderId = await findOrCreateFolder('inventario', 'Generadores_Eventos', DRIVE_INV_FOLDER); } catch(e) {}
+      try { folderId = await findOrCreateFolder('inventario', _EVT_MODULOS[_genEventoModulo].carpeta, DRIVE_INV_FOLDER); } catch(e) {}
 
       const fechaStr   = new Date().toLocaleDateString('es-CL').replace(/\//g,'-');
-      const prefixBase = `EVT_GEN_${tipo.replace(/[\s\/]/g,'_')}`;
+      const prefixBase = `${_EVT_MODULOS[_genEventoModulo].pref}_${tipo.replace(/[\s\/]/g,'_')}`;
 
       for (let i = 0; i < _genEventoFotos.length; i++) {
         const foto = _genEventoFotos[i];
@@ -1388,13 +1411,18 @@ async function invGuardarEventoGen() {
 
     const fechaReg = "'" + new Date().toLocaleDateString('es-CL');
     const fechaFmt = "'" + fecha.split('-').reverse().join('/');
-    const gen = allGeneradores.find(g => g.codigo === codigo);
-    const nombreGen = gen ? [gen.marca, gen.modelo].filter(Boolean).join(' ') || gen.equipo : codigo;
+    const esGen = _genEventoModulo === 'generadores';
+    const gen = esGen ? allGeneradores.find(g => g.codigo === codigo) : null;
+    const itemEvt = esGen ? gen : (invItem && String(invItem.num) === String(codigo) ? invItem : null);
+    const nombreGen = itemEvt
+      ? (esGen ? ([itemEvt.marca, itemEvt.modelo].filter(Boolean).join(' ') || itemEvt.equipo)
+               : [itemEvt.equipo, itemEvt.marca, itemEvt.modelo].filter(Boolean).join(' '))
+      : codigo;
 
     // Guardar en hoja MANT-GEN
-    // Columnas: A=FECHA_REG B=CODIGO C=EQUIPO D=HOROMETRO E=TIPO F=DESC G=FECHA_EVT H=FOTO
-    await appendSheet(`'${SHEET_GEN_EVENTOS}'!A:H`, [[
-      fechaReg, codigo, nombreGen, horometro, tipo, obs, fechaFmt, fotosSubidas.join(' | ')
+    // Columnas: A=FECHA_REG B=CODIGO C=EQUIPO D=HOROMETRO E=TIPO F=DESC G=FECHA_EVT H=FOTO I=MODULO
+    await appendSheet(`'${SHEET_GEN_EVENTOS}'!A:I`, [[
+      fechaReg, codigo, nombreGen, horometro, tipo, obs, fechaFmt, fotosSubidas.join(' | '), _EVT_MODULOS[_genEventoModulo].etiqueta
     ]]);
 
     // Si mantención preventiva: actualizar horómetro/próxima en hoja GENERADORES
