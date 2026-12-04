@@ -96,7 +96,7 @@
 
     /* ── Rol 'inventario': acceso total dentro de Generadores/Maq. Menor/
        Herramientas. #panel-inv-detalle, #panel-inv-edit, #panel-nuevo-inv
-       y #panel-agregar-items-multi son paneles HERMANOS de #mod-inventario
+       #panel-agregar-items-multi y #panel-gen-evento (registrar evento de generador) son paneles HERMANOS de #mod-inventario
        (no descendientes), por eso van con su propio selector aparte. */
     body.inventario-mode #mod-inventario .action-btn,
     body.inventario-mode #mod-inventario .pnl-action,
@@ -109,7 +109,9 @@
     body.inventario-mode #panel-nuevo-inv .pnl-action,
     body.inventario-mode #panel-nuevo-inv .action-btn,
     body.inventario-mode #panel-agregar-items-multi .pnl-action,
-    body.inventario-mode #panel-agregar-items-multi .action-btn {
+    body.inventario-mode #panel-agregar-items-multi .action-btn,
+    body.inventario-mode #panel-gen-evento .pnl-action,
+    body.inventario-mode #panel-gen-evento .action-btn {
       display: inline-flex !important;
     }
     body.inventario-mode #mod-inventario .fab-btn.viewer-hidden { display: flex !important; }
